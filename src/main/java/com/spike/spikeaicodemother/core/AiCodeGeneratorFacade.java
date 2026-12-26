@@ -78,13 +78,12 @@ public class AiCodeGeneratorFacade {
      * @return 保存的目录
      */
     public File generateAndSaveCode(String userMessage, CodeGenTypeEnum codeGenTypeEnum,Long appId) {
+        if (codeGenTypeEnum == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR,"参数不能为空");
+        }
         //根据appid获取对应的ai服务实例
         AiCodeGenerateService aiCodeGeneratorService=aiCodeGenerateServiceFactory.
                 getAiCodeGenerateService(appId,codeGenTypeEnum);
-
-        if (codeGenTypeEnum==null){
-            throw new BusinessException(ErrorCode.PARAMS_ERROR,"参数不能为空");
-        }
         return switch (codeGenTypeEnum){
             case HTML -> {
                 HtmlCodeResult result = aiCodeGeneratorService.generateHtmlCode(userMessage);
@@ -109,12 +108,12 @@ public class AiCodeGeneratorFacade {
      * @param appId 应用id
      */
     public Flux<String> generateAndSaveCodeStream(String userMessage, CodeGenTypeEnum codeGenTypeEnum,Long appId) {
+        if (codeGenTypeEnum == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "生成类型为空");
+        }
         //根据appid获取对应的ai服务实例
         AiCodeGenerateService aiCodeGeneratorService=aiCodeGenerateServiceFactory.
                 getAiCodeGenerateService(appId,codeGenTypeEnum);
-        if (codeGenTypeEnum == null) {
-            throw new BusinessException(ErrorCode.SYSTEM_ERROR, "生成类型为空");
-        }
         return switch (codeGenTypeEnum) {
             case HTML -> {
                 Flux<String> resultFlux = aiCodeGeneratorService.generateHtmlCodeStream(userMessage);
